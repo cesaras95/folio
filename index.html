@@ -122,7 +122,8 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
   <footer class="note">
     <div><b>Install it</b>On iPhone: Share → Add to Home Screen. On Android: ⋮ → Install app. It then opens full screen and works offline.</div>
     <div><b>Sync across devices</b>Tap the sync button at the top and connect a private GitHub repository. Your books, page, bookmarks and stats then follow you to every device.</div>
-    <div><b>Shortcuts</b>← → or Space to turn pages · B bookmark · T contents · F search · Esc back to library</div>
+    <div><b>Highlights &amp; notes</b>Select text to highlight it in four colours or attach a note. All notes sync and can be copied out from the Notes tab.</div>
+    <div><b>Shortcuts</b>← → or Space turn pages · select text then 1–4 to highlight · N note on page · B bookmark · T contents · F search · Esc back</div>
   </footer>
 </main>
 
@@ -137,7 +138,28 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
 .rbar .ttl span{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .ib.on{color:var(--acc)}
 #stage{position:relative;overflow:auto;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
-.spread{position:absolute;left:0;top:0;min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:12px;filter:var(--rf) brightness(var(--bright,1))}
+.spread{position:absolute;left:0;top:0;min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:12px}
+.pg canvas{filter:var(--rf) brightness(var(--bright,1))}
+.tl{position:absolute;inset:0;overflow:hidden;line-height:1;font-size:1px;z-index:1;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+.tl ::selection{background:rgba(242,107,29,.3)}
+.hl{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hl i{position:absolute;border-radius:2px;mix-blend-mode:multiply;pointer-events:auto;cursor:pointer;opacity:.75}
+#reader[data-rt=night] .hl i,#reader[data-rt=dim] .hl i{mix-blend-mode:normal;opacity:.4}
+.hl .y{background:#ffd43b}.hl .g{background:#8ce99a}.hl .b{background:#74c0fc}.hl .p{background:#faa2c1}
+.hl b{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font:12px/18px system-ui;text-align:center;pointer-events:auto;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pnote{position:absolute;left:8px;top:8px;pointer-events:auto;background:var(--acc);color:#fff;font:600 12px/1 system-ui;padding:7px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#selbar{position:fixed;z-index:30;display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:#1d1d1f;color:#fff;box-shadow:0 12px 30px -8px rgba(0,0,0,.5)}
+#selbar [data-c]{width:30px;height:30px;border-radius:50%;border:2px solid #1d1d1f;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#selbar [data-c][aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+#selbar .t{min-height:34px;padding:0 10px;border-radius:9px;font-size:14px;font-weight:600}#selbar .t:hover{background:rgba(255,255,255,.12)}
+#selbar .sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 2px}
+#dlist .nh{display:flex;gap:8px;flex-wrap:wrap;padding:2px 6px 10px}#dlist .nh .btn{min-height:38px;font-size:14px;padding:0 14px}
+#dlist .nt.cur{color:inherit;font-weight:inherit;background:var(--card)}
+#dlist .nt{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:10px}
+#dlist .nt .sw{border-radius:3px;align-self:stretch}#dlist .nt .sw.y{background:#ffd43b}#dlist .nt .sw.g{background:#8ce99a}#dlist .nt .sw.b{background:#74c0fc}#dlist .nt .sw.p{background:#faa2c1}#dlist .nt .sw.n{background:var(--acc)}
+#dlist .nt q{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:Newsreader,Georgia,serif;quotes:"“" "”"}
+#dlist .nt em{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-top:4px;white-space:pre-wrap}
 .spread.two .pg:first-child{box-shadow:-8px 12px 30px -8px rgba(0,0,0,.35)}.spread.two .pg:last-child{box-shadow:8px 12px 30px -8px rgba(0,0,0,.35)}
 .pg{position:relative;background:#fff;box-shadow:0 12px 34px -8px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.12);line-height:0}
 .pg canvas{display:block}
@@ -168,7 +190,7 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
 #look .zm button{min-height:40px;min-width:52px;border-radius:10px;background:var(--card);font-weight:600}
 #drawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,100%);z-index:7;background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px -20px rgba(0,0,0,.4);display:grid;grid-template-rows:auto auto minmax(0,1fr);padding-top:env(safe-area-inset-top);animation:inR .25s}
 #drawer header{display:flex;align-items:center;padding:8px 8px 4px 18px}#drawer header h3{flex:1;font-size:22px}
-#drawer .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 14px 10px;background:var(--card);border-radius:10px;padding:3px}
+#drawer .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 14px 10px;background:var(--card);border-radius:10px;padding:3px}
 #drawer .seg button{min-height:36px;border-radius:8px;font-size:14px}#drawer .seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 #dlist{overflow:auto;padding:0 8px calc(env(safe-area-inset-bottom) + 20px)}
 #dlist .it{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:11px 10px;border-radius:10px;font-size:15px;line-height:1.35}
@@ -183,6 +205,7 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
     <button class="ib" id="back" aria-label="Back to library"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button class="ib" id="tocBtn" aria-label="Contents and bookmarks"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     <div class="ttl"><b id="rTitle"></b><span id="rCh"></span></div>
+    <button class="ib" id="notesBtn" aria-label="Highlights and notes"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
     <button class="ib" id="findBtn" aria-label="Search in book"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="ib" id="lookBtn" aria-label="Appearance"><svg class="i" viewBox="0 0 24 24"><path d="M4 19L9.5 5h1L16 19M6.3 14h7.4"/><path d="M17 19l2.5-7h.5l2.5 7"/></svg></button>
     <button class="ib" id="bmBtn" aria-label="Bookmark this page"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
@@ -209,7 +232,7 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
   </div>
   <aside id="drawer" hidden>
     <header><h3 id="dTitle">Contents</h3><button class="ib" id="dClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div class="seg" id="dSeg"><button data-d="toc" aria-pressed="true">Contents</button><button data-d="bm" aria-pressed="false">Bookmarks</button><button data-d="find" aria-pressed="false">Search</button></div>
+    <div class="seg" id="dSeg"><button data-d="toc" aria-pressed="true">Contents</button><button data-d="bm" aria-pressed="false">Marks</button><button data-d="notes" aria-pressed="false">Notes</button><button data-d="find" aria-pressed="false">Search</button></div>
     <div style="display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0"><input id="sq" type="search" placeholder="Find in this book" hidden aria-label="Find in this book"><div id="dlist"></div></div>
   </aside>
 </section>
@@ -224,24 +247,30 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
 #dlg .acts{display:grid;gap:8px}#dlg .acts button{min-height:46px;border-radius:12px;background:var(--card);font-weight:600}
 #dlg .acts .danger{color:#e5312b}
 </style>
+<div id="selbar" hidden role="toolbar" aria-label="Highlight"><button data-c="y" style="background:#ffd43b" aria-label="Yellow highlight"></button><button data-c="g" style="background:#8ce99a" aria-label="Green highlight"></button><button data-c="b" style="background:#74c0fc" aria-label="Blue highlight"></button><button data-c="p" style="background:#faa2c1" aria-label="Pink highlight"></button><span class="sep"></span><button class="t" id="sbNote">Note</button><button class="t" id="sbCopy">Copy</button><button class="t" id="sbDel" hidden>Remove</button></div>
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tAct" hidden></button></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div><h3 id="dlgT"></h3><p id="dlgB"></p><div class="acts" id="dlgA"></div></div></div>
 <style>
-#setup{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(0,0,0,.4);padding:16px;overflow:auto}
-#setup>form{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;width:min(520px,100%);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:grid;gap:12px}
-#setup h3{font-size:26px}#setup p{margin:0;color:var(--mute);font-size:14px}
+#setup,#noteDlg{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(0,0,0,.4);padding:16px;overflow:auto}
+#setup>form,#noteDlg>form{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;width:min(520px,100%);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:grid;gap:12px}
+#setup h3,#noteDlg h3{font-size:26px}#setup p{margin:0;color:var(--mute);font-size:14px}
 #setup label{display:grid;gap:6px;font-size:13px;font-weight:600}
-#setup textarea,#setup input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#setup textarea,#setup input,#noteDlg textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
 #setup input{min-height:44px;font-size:16px}
 #setup .kr{display:flex;gap:8px}#setup .kr button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--card);font-weight:600}
-#setup .acts{display:flex;flex-wrap:wrap;gap:8px}#setup .acts .btn.ghost{font-weight:600}
+#setup .acts,#noteDlg .acts{display:flex;flex-wrap:wrap;gap:8px}
+#noteDlg textarea{font:16px/1.5 -apple-system,system-ui,sans-serif;min-height:150px;resize:vertical}
+#noteDlg blockquote{margin:0;padding:10px 14px;border-left:4px solid #ffd43b;background:var(--card);border-radius:0 10px 10px 0;font-family:Newsreader,Georgia,serif;max-height:140px;overflow:auto}
+#ndDel{color:#e5312b}#setup .acts .btn.ghost{font-weight:600}
 #setup .st{font-size:13px;color:var(--mute)}
 </style>
+<div id="noteDlg" hidden role="dialog" aria-modal="true" aria-label="Note"><form id="noteF"><h3 id="ndT">Note</h3><blockquote id="ndQ"></blockquote><textarea id="ndTx" placeholder="Write your note…" aria-label="Note"></textarea><div class="acts"><button class="btn" type="submit">Save note</button><button class="btn ghost" type="button" id="ndCancel">Cancel</button><button class="btn ghost" type="button" id="ndDel">Delete note</button></div></form></div>
 <div id="setup" hidden role="dialog" aria-modal="true" aria-label="Sync settings"><form id="setupF">
   <h3>Sync with GitHub</h3>
   <p>Folio keeps your books, pages, bookmarks and reading time in a private GitHub repository that you own, so they follow you to every device. Set it up once, then copy the setup code to your other devices.</p>
-  <label>Repository (owner/name) — or paste a setup code<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourname/folio-library"></label>
+  <label>Repository (owner/name)<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourname/folio-library"></label>
   <label>Access token<span class="kr"><input id="ghTok" type="text" name="folio-token-nofill" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" spellcheck="false" placeholder="github_pat_…"><button type="button" id="pasteTok">Paste</button></span></label>
+  <p class="st">On a second device? Just paste the FOLIO2 setup code into either box.</p>
   <p class="st" id="fbSt"></p>
   <div class="acts"><button class="btn" type="submit">Turn on sync</button><button class="btn ghost" type="button" id="fbCopy">Copy setup code</button><button class="btn ghost" type="button" id="fbOff">Turn off</button><button class="btn ghost" type="button" id="fbClose">Close</button></div>
   <p>Step-by-step instructions are in the README that comes with Folio. Use a token that can only reach this one repository, and keep the token and setup code private.</p>
@@ -319,7 +348,7 @@ function bookMenu(id){const b=books[id];if(!b)return;
   if(C.on&&b.local&&b.fileSha)acts.push({l:'Free up space on this device',fn:()=>{idb.del(id).catch(()=>{});b.local=false;persist();libRender();toast('Removed the file here. It stays on GitHub and downloads again when you open it.')}});
   acts.push({l:C.on?'Remove from all devices':'Remove from library',danger:true,fn:()=>ask('Remove this book?',(C.on?'It will be deleted from your GitHub library and from Folio on all your devices, ':'It will be deleted from Folio, ')+'with its progress and bookmarks.',[{l:'Remove',danger:true,fn:()=>removeBook(id)}])});
   const where=b.local?(C.on?(b.fileSha?' · synced to GitHub':(b.tooBig?' · over 45 MB, kept on this device':' · uploading to GitHub')):''):(b.fileSha?' · in GitHub, downloads when opened':' · file is on another device');
-  ask(b.title,`${b.pages} pages · ${pct(b)}% read${b.bookmarks?.length?' · '+b.bookmarks.length+' bookmarks':''}${where}`,acts)}
+  ask(b.title,`${b.pages} pages · ${pct(b)}% read${b.bookmarks?.length?' · '+b.bookmarks.length+' bookmarks':''}${b.marks?.length?' · '+b.marks.length+' highlights & notes':''}${where}`,acts)}
 async function removeBook(id){const b=books[id];if(!b)return;delete books[id];persist();libRender();idb.del(id).catch(()=>{});
   if(C.on){clearTimeout(pend[id]);delete pend[id];queue(()=>ghDelete('library/'+id+'.json','Folio: remove “'+b.title.slice(0,60)+'”'));queue(()=>ghDelete('files/'+id+'.pdf','Folio: remove file of “'+b.title.slice(0,60)+'”'))}
   toast('Removed “'+b.title+'”')}
@@ -369,8 +398,8 @@ function idle(){if(!Object.values(writing).some(Boolean)&&!Object.keys(pend).len
 function saveBook(id,now){const b=books[id];if(!b)return;b.updatedAt=Date.now();b.device=DEV;persist();
   if(!C.on)return;clearTimeout(pend[id]);pend[id]=setTimeout(()=>{delete pend[id];queue(()=>pushMeta(id))},now?0:4000)}
 const flushAll=()=>{for(const id in pend){clearTimeout(pend[id]);delete pend[id];queue(()=>pushMeta(id))}};
-function shape(b){return{id:b.id,title:b.title,author:b.author||'',pages:b.pages,page:b.page,cover:b.cover||'',bookmarks:b.bookmarks||[],readMs:b.readMs||0,turns:b.turns||0,addedAt:b.addedAt,updatedAt:b.updatedAt,openedAt:b.openedAt||0,device:b.device,finished:!!b.finished,size:b.size||0}}
-function clean(r,id){const n=(v,d)=>Number.isFinite(+v)?+v:d;return{id,title:String(r.title||'Untitled').slice(0,200),author:String(r.author||'').slice(0,120),pages:n(r.pages,1),page:Math.max(1,n(r.page,1)),cover:typeof r.cover==='string'?r.cover:'',bookmarks:Array.isArray(r.bookmarks)?r.bookmarks.map(Number).filter(Number.isFinite):[],readMs:n(r.readMs,0),turns:n(r.turns,0),addedAt:n(r.addedAt,0),updatedAt:n(r.updatedAt,0),openedAt:n(r.openedAt,0),device:String(r.device||''),finished:!!r.finished,size:n(r.size,0)}}
+function shape(b){return{id:b.id,title:b.title,author:b.author||'',pages:b.pages,page:b.page,cover:b.cover||'',bookmarks:b.bookmarks||[],readMs:b.readMs||0,turns:b.turns||0,addedAt:b.addedAt,updatedAt:b.updatedAt,openedAt:b.openedAt||0,device:b.device,finished:!!b.finished,size:b.size||0,marks:(b.marks||[]).slice(0,3000)}}
+function clean(r,id){const n=(v,d)=>Number.isFinite(+v)?+v:d;return{id,title:String(r.title||'Untitled').slice(0,200),author:String(r.author||'').slice(0,120),pages:n(r.pages,1),page:Math.max(1,n(r.page,1)),cover:typeof r.cover==='string'?r.cover:'',bookmarks:Array.isArray(r.bookmarks)?r.bookmarks.map(Number).filter(Number.isFinite):[],readMs:n(r.readMs,0),turns:n(r.turns,0),addedAt:n(r.addedAt,0),updatedAt:n(r.updatedAt,0),openedAt:n(r.openedAt,0),device:String(r.device||''),finished:!!r.finished,size:n(r.size,0),marks:Array.isArray(r.marks)?r.marks.filter(m=>m&&typeof m==='object').slice(0,3000).map(m=>({id:String(m.id||newId()).slice(0,40),pg:Math.max(1,n(m.pg,1)),c:['y','g','b','p'].includes(m.c)?m.c:null,r:Array.isArray(m.r)?m.r.filter(Array.isArray).slice(0,60).map(x=>x.slice(0,4).map(v=>Math.min(1,Math.max(0,n(v,0))))):[],t:String(m.t||'').slice(0,1000),n:String(m.n||'').slice(0,4000),at:n(m.at,0)})).filter(m=>m.c?m.r.length:m.n):[]}}
 function applyRemote(id,x){const l=books[id];if(l&&x.updatedAt<=(l.updatedAt||0)){l.synced=true;return}
   const open=R.b&&R.b.id===id;
   books[id]=Object.assign({},l||{},x,{synced:true});
@@ -454,12 +483,15 @@ function openSetup(){const s=lsGet('gh',null);$('#ghRepo').value=s?s.repo:'';$('
   $('#fbSt').textContent=s?(C.on?'Sync is on. Books and progress are saved in '+s.repo+'.':'Sync is set up but GitHub can’t be reached right now.'):'Sync is off. Books and progress are saved on this device only.';
   $('#fbCopy').hidden=$('#fbOff').hidden=!s;if(s&&!C.on&&C.err)$('#fbSt').textContent=C.err;$('#setup').hidden=false}
 $('#sync').onclick=openSetup;
-$('#pasteTok').onclick=async()=>{try{const t=cleanToken(await navigator.clipboard.readText());$('#ghTok').value=t;$('#fbSt').textContent=tokInfo(t)}catch(e){$('#ghTok').value='';$('#ghTok').focus();$('#fbSt').textContent='Your browser blocked the Paste button. Tap the box and paste with Ctrl+V (or long-press → Paste).'}};
-$('#ghTok').addEventListener('input',e=>{const t=cleanToken(e.target.value);if(t)$('#fbSt').textContent=tokInfo(t)});$('#fbClose').onclick=()=>$('#setup').hidden=true;
+$('#pasteTok').onclick=async()=>{try{const raw=await navigator.clipboard.readText();if(takeCode(raw))return;const t=cleanToken(raw);$('#ghTok').value=t;$('#fbSt').textContent=tokInfo(t)}catch(e){$('#ghTok').value='';$('#ghTok').focus();$('#fbSt').textContent='Your browser blocked the Paste button. Tap the box and paste with Ctrl+V (or long-press → Paste).'}};
+$('#ghTok').addEventListener('input',e=>{if(takeCode(e.target.value))return;const t=cleanToken(e.target.value);if(t)$('#fbSt').textContent=tokInfo(t)});$('#fbClose').onclick=()=>$('#setup').hidden=true;
 $('#setup').addEventListener('click',e=>{if(e.target.id==='setup')$('#setup').hidden=true});
-$('#ghRepo').addEventListener('input',e=>{const v=e.target.value.trim();if(!v.startsWith('FOLIO2.'))return;
-  try{const o=JSON.parse(dec64(v.slice(7)));if(o.r&&o.t){$('#ghRepo').value=o.r;$('#ghTok').value=o.t;$('#fbSt').textContent='Setup code recognised. Tap Turn on sync.'}}catch(x){$('#fbSt').textContent='That setup code is incomplete. Copy it again.'}});
+function takeCode(v){v=String(v||'').replace(/\s/g,'');const i=v.indexOf('FOLIO2.');if(i<0)return false;
+  try{const o=JSON.parse(dec64(v.slice(i+7)));if(o.r&&o.t){$('#ghRepo').value=o.r;$('#ghTok').value=cleanToken(o.t);$('#fbSt').textContent='Setup code recognised. Tap Turn on sync.';return true}}catch(x){}
+  $('#fbSt').textContent='That setup code is incomplete. Copy it again from your other device.';return true}
+$('#ghRepo').addEventListener('input',e=>takeCode(e.target.value));
 $('#setupF').addEventListener('submit',e=>{e.preventDefault();
+  if(/FOLIO2\./.test($('#ghTok').value))takeCode($('#ghTok').value);else if(/FOLIO2\./.test($('#ghRepo').value))takeCode($('#ghRepo').value);
   let repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=cleanToken($('#ghTok').value);$('#ghTok').value=token;
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('#fbSt').textContent='Write the repository as owner/name, for example jane/folio-library.';return}
   if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)){$('#fbSt').textContent='That isn’t a GitHub token. '+tokInfo(token)+' Copy it again with the copy icon on GitHub.';return}
@@ -515,7 +547,7 @@ function renderPage(n){
   const pdf=R.pdf;
   const p=(async()=>{const pg=await pdf.getPage(n);const v=pg.getViewport({scale:1});const s=Math.min(d.w/v.width,d.h/v.height)*prefs.zoom;const dpr=Math.min(devicePixelRatio||1,2.5);const vp=pg.getViewport({scale:s*dpr});
     const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';
-    await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;return c})();
+    await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;c.dataset.s=s;return c})();
   p.catch(()=>R.cache&&R.cache.delete(key));
   R.cache.set(key,p);while(R.cache.size>14)R.cache.delete(R.cache.keys().next().value);return p}
 function copyCanvas(c){const d=document.createElement('canvas');d.width=c.width;d.height=c.height;d.style.width=c.style.width;d.style.height=c.style.height;d.getContext('2d').drawImage(c,0,0);return d}
@@ -525,12 +557,12 @@ async function show(p,dir){
   try{cs=await Promise.all(pages.map(renderPage))}catch(e){return}
   if(seq!==R.seq||!R.pdf)return;
   const el=document.createElement('div');el.className='spread cur'+(pages.length>1?' two':'');
-  pages.forEach((n,i)=>{const w=document.createElement('div');w.className='pg';w.appendChild(copyCanvas(cs[i]));if((R.b.bookmarks||[]).includes(n)){const r=document.createElement('i');r.className='rib';w.appendChild(r)}el.appendChild(w)});
+  pages.forEach((n,i)=>{const w=document.createElement('div');w.className='pg';w.dataset.n=n;w.appendChild(copyCanvas(cs[i]));textLayer(w,n,+cs[i].dataset.s);if((R.b.bookmarks||[]).includes(n)){const r=document.createElement('i');r.className='rib';w.appendChild(r)}el.appendChild(w)});
   const old=[...stage.querySelectorAll('.spread')];
   old.forEach(o=>{if(dir&&o.classList.contains('cur')){o.classList.remove('cur');o.classList.add(dir>0?'outL':'outR');setTimeout(()=>o.remove(),320)}else o.remove()});
   if(dir)el.classList.add(dir>0?'inR':'inL');
   stage.appendChild(el);if(prefs.zoom>1)stage.scrollTo(0,0);
-  chrome();
+  hideBar();chrome();
   setTimeout(()=>{if(seq!==R.seq||!R.pdf)return;const nx=R.two?spreadOf(nextOf()):[nextOf()];[...nx,prevOf()].filter(n=>n>=1&&n<=R.N).forEach(n=>renderPage(n).catch(()=>{}))},120);
 }
 function flushTime(){if(!R.b)return;const now=Date.now(),dt=now-R.lastTurn;if(dt>1500&&dt<600000&&!document.hidden){R.b.readMs=(R.b.readMs||0)+dt;R.b.turns=(R.b.turns||0)+1}R.lastTurn=now}
@@ -550,6 +582,7 @@ function chrome(){
   if(avg&&left>0)s+=' · about '+fmtMin(Math.max(60000,left*avg));
   $('#leftLbl').textContent=s;
   const on=vis.some(n=>(b.bookmarks||[]).includes(n));$('#bmBtn').classList.toggle('on',on);$('#bmBtn').querySelector('path').setAttribute('fill',on?'currentColor':'none');
+  paintMarks();
   if(!$('#drawer').hidden&&R.dtab!=='find')drawList();
 }
 async function loadToc(){const out=await R.pdf.getOutline();if(!out)return[];const flat=[];
@@ -559,9 +592,14 @@ async function loadToc(){const out=await R.pdf.getOutline();if(!out)return[];con
 
 /* stage: tap zones + swipe */
 let px=null,py=0,pt=0;
-stage.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;pt=Date.now()});
+let barWas=false;
+stage.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;pt=Date.now();barWas=!$('#selbar').hidden});
 stage.addEventListener('pointerup',e=>{if(px==null||!R.pdf)return;const dx=e.clientX-px,dy=e.clientY-py,dt=Date.now()-pt;px=null;
   if(!$('#look').hidden){$('#look').hidden=true;return}
+  const mk=e.target.closest('.hl [data-m]');if(mk&&Math.abs(dx)<8&&Math.abs(dy)<8){const m=(R.b.marks||[]).find(x=>x.id===mk.dataset.m);if(m){if(mk.tagName==='B')openNote(m);else showBar(mk.getBoundingClientRect(),m)}return}
+  const pnb=e.target.closest('.pnote');if(pnb){openDrawer('notes');return}
+  const sel=getSelection();if(sel&&!sel.isCollapsed&&sel.toString().trim())return;
+  if(barWas){hideBar();return}
   if(prefs.zoom===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3&&dt<700)return turn(dx<0?1:-1);
   if(Math.abs(dx)>8||Math.abs(dy)>8||dt>500)return;
   const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
@@ -587,14 +625,16 @@ const setZoom=z=>{prefs.zoom=Math.min(3,Math.max(1,Math.round(z*100)/100));saveP
 $('#zIn').onclick=()=>setZoom(prefs.zoom+.25);$('#zOut').onclick=()=>setZoom(prefs.zoom-.25);$('#zFit').onclick=()=>setZoom(1);
 
 /* drawer: contents / bookmarks / search */
-function openDrawer(tab){$('#look').hidden=true;$('#drawer').hidden=false;R.dtab=tab;document.querySelectorAll('#dSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===tab));$('#dTitle').textContent={toc:'Contents',bm:'Bookmarks',find:'Search'}[tab];$('#sq').hidden=tab!=='find';drawList();if(tab==='find')$('#sq').focus()}
+function openDrawer(tab){$('#look').hidden=true;$('#drawer').hidden=false;R.dtab=tab;document.querySelectorAll('#dSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===tab));$('#dTitle').textContent={toc:'Contents',bm:'Bookmarks',notes:'Highlights & notes',find:'Search'}[tab];$('#sq').hidden=tab!=='find';drawList();if(tab==='find')$('#sq').focus()}
 function closePanels(){$('#drawer').hidden=true;$('#look').hidden=true}
-$('#tocBtn').onclick=()=>openDrawer('toc');$('#findBtn').onclick=()=>openDrawer('find');$('#dClose').onclick=closePanels;
+$('#tocBtn').onclick=()=>openDrawer('toc');$('#notesBtn').onclick=()=>openDrawer('notes');$('#findBtn').onclick=()=>openDrawer('find');$('#dClose').onclick=closePanels;
 $('#dSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDrawer(b.dataset.d)});
-$('#dlist').addEventListener('click',e=>{const it=e.target.closest('[data-pg]');if(!it)return;goTo(+it.dataset.pg);if(innerWidth<700)closePanels()});
+$('#dlist').addEventListener('click',e=>{if(e.target.closest('#addPN')){newPageNote();return}if(e.target.closest('#expN')){exportNotes();return}const ed=e.target.closest('[data-edit]');if(ed){const m=(R.b.marks||[]).find(x=>x.id===ed.dataset.edit);if(m)openNote(m);return}const it=e.target.closest('[data-pg]');if(!it)return;goTo(+it.dataset.pg);if(innerWidth<700)closePanels()});
 function drawList(){const L=$('#dlist');if(!R.pdf)return;const vis=R.two?spreadOf(R.page):[R.page];
   if(R.dtab==='toc'){const ch=chapterAt(R.page);L.innerHTML=R.toc.length?R.toc.map(t=>`<button class="it${t===ch?' cur':''}" ${t.pg?`data-pg="${t.pg}"`:'disabled'} style="padding-left:${10+t.d*18}px"><span>${esc(t.t)}</span><span class="n">${t.pg||''}</span></button>`).join(''):'<div class="msg">This PDF has no table of contents. Use the slider below or Search to move around.</div>'}
   else if(R.dtab==='bm'){const bm=R.b.bookmarks||[];L.innerHTML=bm.length?bm.map(n=>{const c=chapterAt(n);return`<button class="it${vis.includes(n)?' cur':''}" data-pg="${n}"><span>${esc(c?c.t:'Page '+n)}</span><span class="n">p. ${n}</span></button>`}).join(''):'<div class="msg">No bookmarks yet. Tap the ribbon at the top right to mark a page.</div>'}
+  else if(R.dtab==='notes'){const ms=(R.b.marks||[]).slice().sort((a,c)=>a.pg-c.pg||a.at-c.at);
+    L.innerHTML=`<div class="nh"><button class="btn" id="addPN">＋ Note on page ${vis[0]}</button>${ms.length?'<button class="btn ghost" id="expN">Copy all notes</button>':''}</div>`+(ms.length?ms.map(m=>`<div class="it nt${vis.includes(m.pg)?' cur':''}" role="button" tabindex="0" data-pg="${m.pg}"><i class="sw ${m.c||'n'}"></i><span>${m.t?`<q>${esc(m.t)}</q>`:''}${m.n?`<em>${esc(m.n)}</em>`:''}</span><span class="n">p. ${m.pg}<br><button class="ib" style="width:34px;height:34px" data-edit="${esc(m.id)}" aria-label="Edit note">✎</button></span></div>`).join(''):'<div class="msg">Select text on a page to highlight it in one of four colours or attach a note. On a phone, press and hold a word, then drag the handles.</div>')}
   else if(!$('#sq').value.trim())L.innerHTML='<div class="msg">Search the full text of this book.</div>'}
 let sTok=0;
 $('#sq').addEventListener('input',()=>{clearTimeout(sTok.t);const q=$('#sq').value.trim();const t={};sTok=t;t.t=setTimeout(()=>runSearch(q,t),280)});
@@ -606,10 +646,94 @@ async function runSearch(q,t){const L=$('#dlist');if(q.length<2){drawList();retu
     if(n%15===0||n===R.N){html=res.join('');L.innerHTML=(html||'')+`<div class="msg">${n<R.N?'Searching page '+n+' of '+R.N+'…':res.length?res.length+(res.length>=300?'+':'')+' matches':'No matches. Scanned PDFs without a text layer can’t be searched.'}</div>`}
   }}
 
+
+/* ---------- highlights & notes ----------
+   A mark is {id, pg, c, r, t, n, at}: c = colour (y g b p) or null for a page note,
+   r = rectangles as fractions of the page [x,y,w,h], t = highlighted text, n = note. */
+const COLORS={y:'Yellow',g:'Green',b:'Blue',p:'Pink'};
+const mctx=document.createElement('canvas').getContext('2d');
+const marksOf=n=>(R.b&&R.b.marks||[]).filter(m=>m.pg===n);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function textLayer(w,n,scale){
+  try{const page=await R.pdf.getPage(n);R.tc=R.tc||{};const tc=R.tc[n]||(R.tc[n]=await page.getTextContent());
+    if(!w.isConnected)return;const vp=page.getViewport({scale});const L=document.createElement('div');L.className='tl';const f=document.createDocumentFragment();
+    let lastY=null,lastBr=true;
+    for(const it of tc.items){if(!it.str)continue;const tx=pdfjsLib.Util.transform(vp.transform,it.transform);const fh=Math.hypot(tx[2],tx[3]);if(fh<1)continue;
+      if(lastY!==null&&!lastBr&&Math.abs(tx[5]-lastY)>fh*.5)f.appendChild(document.createElement('br'));lastY=tx[5];lastBr=false;
+      const ang=Math.atan2(tx[1],tx[0]);const fam=(tc.styles&&tc.styles[it.fontName]&&tc.styles[it.fontName].fontFamily)||'sans-serif';
+      const s=document.createElement('span');s.textContent=it.str;s.style.cssText=`left:${tx[4]-fh*.8*Math.sin(ang)}px;top:${tx[5]-fh*.8*Math.cos(ang)}px;font-size:${fh}px;font-family:${fam}`;
+      mctx.font=fh+'px '+fam;const mw=mctx.measureText(it.str).width,tw=(it.width||0)*vp.scale;
+      const tr=(ang?`rotate(${ang}rad) `:'')+(mw>0&&tw>0?`scaleX(${tw/mw})`:'');if(tr)s.style.transform=tr;
+      f.appendChild(s);if(it.hasEOL){f.appendChild(document.createElement('br'));lastBr=true}}
+    L.appendChild(f);const old=w.querySelector('.tl');if(old)old.remove();w.insertBefore(L,w.querySelector('.hl'))}catch(e){}}
+function paintMarks(){
+  if(!R.b)return;
+  stage.querySelectorAll('.spread.cur .pg[data-n]').forEach(w=>{
+    const n=+w.dataset.n;let H=w.querySelector('.hl');if(H)H.remove();H=document.createElement('div');H.className='hl';
+    const ms=marksOf(n);let html='';const pn=ms.filter(m=>!m.c);
+    for(const m of ms){if(!m.c)continue;
+      m.r.forEach(r=>{html+=`<i class="${m.c}" data-m="${esc(m.id)}" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></i>`});
+      if(m.n&&m.r.length){const r=m.r[m.r.length-1];html+=`<b data-m="${esc(m.id)}" title="Note" style="left:calc(${(r[0]+r[2])*100}% - 6px);top:calc(${r[1]*100}% - 12px)">✎</b>`}}
+    if(pn.length)html+=`<button class="pnote" data-pn="${n}" aria-label="Notes on page ${n}">✎ ${pn.length>1?pn.length+' notes':'Note'}</button>`;
+    H.innerHTML=html;w.appendChild(H)})}
+function selPages(){const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;const range=sel.getRangeAt(0);
+  const host=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;
+  if(!host||!stage.contains(host))return null;const text=sel.toString().replace(/\s+/g,' ').trim();if(!text)return null;
+  const pgs=[...stage.querySelectorAll('.spread.cur .pg[data-n]')].map(w=>({w,n:+w.dataset.n,b:w.getBoundingClientRect(),r:[]}));
+  for(const r of range.getClientRects()){if(r.width<2||r.height<2)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const p=pgs.find(p=>cx>=p.b.left&&cx<=p.b.right&&cy>=p.b.top&&cy<=p.b.bottom);if(p)p.r.push(r)}
+  const out=pgs.filter(p=>p.r.length).map(p=>{const rs=p.r.map(r=>[r.left,r.top,r.right,r.bottom]).sort((a,c)=>a[1]-c[1]||a[0]-c[0]);const merged=[];
+    for(const r of rs){const l=merged[merged.length-1];const h=r[3]-r[1];if(l&&Math.abs(l[1]-r[1])<h*.5&&r[0]<=l[2]+h){l[0]=Math.min(l[0],r[0]);l[2]=Math.max(l[2],r[2]);l[1]=Math.min(l[1],r[1]);l[3]=Math.max(l[3],r[3])}else merged.push(r.slice())}
+    const B=p.b;return{pg:p.n,r:merged.map(r=>[(r[0]-B.left)/B.width,(r[1]-B.top)/B.height,(r[2]-r[0])/B.width,(r[3]-r[1])/B.height].map(v=>Math.round(Math.min(1,Math.max(0,v))*10000)/10000))}});
+  return out.length?{text,parts:out,rect:range.getBoundingClientRect()}:null}
+function saveMarks(){if(!R.b)return;saveBook(R.b.id);paintMarks();if(!$('#drawer').hidden&&R.dtab==='notes')drawList()}
+function addHighlight(c){const s=selPages();if(!s)return null;R.b.marks=R.b.marks||[];let first=null;
+  for(const p of s.parts){const m={id:newId(),pg:p.pg,c,r:p.r,t:s.text.slice(0,1000),n:'',at:Date.now()};R.b.marks.push(m);first=first||m}
+  getSelection().removeAllRanges();hideBar();saveMarks();return first}
+/* floating bar: for a fresh selection, or for an existing highlight */
+let barMark=null;
+function showBar(rect,mark){const bar=$('#selbar');barMark=mark||null;
+  bar.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',!!mark&&mark.c===b.dataset.c));
+  $('#sbDel').hidden=!mark;$('#sbNote').textContent=mark&&mark.n?'Edit note':'Note';
+  bar.hidden=false;const bw=bar.offsetWidth,bh=bar.offsetHeight,R0=reader.getBoundingClientRect();
+  let x=Math.min(Math.max(8,rect.left+rect.width/2-bw/2),innerWidth-bw-8),y=rect.bottom+12;
+  if(y+bh>R0.bottom-70)y=Math.max(60,rect.top-bh-12);bar.style.left=x+'px';bar.style.top=y+'px'}
+function hideBar(){$('#selbar').hidden=true;barMark=null}
+let selT=0;
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(reader.hidden||barMark)return;const s=selPages();if(s)showBar(s.rect);else hideBar()},220)});
+$('#selbar').addEventListener('pointerdown',e=>e.preventDefault()); // keep the selection while tapping the bar
+$('#selbar').addEventListener('click',e=>{const c=e.target.closest('[data-c]');
+  if(c){if(barMark){barMark.c=c.dataset.c;hideBar();saveMarks()}else addHighlight(c.dataset.c);return}
+  if(e.target.closest('#sbNote')){const m=barMark||addHighlight('y');hideBar();if(m)openNote(m);return}
+  if(e.target.closest('#sbCopy')){const t=barMark?barMark.t:(getSelection().toString());navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'));hideBar();return}
+  if(e.target.closest('#sbDel')&&barMark){const id=barMark.id;R.b.marks=R.b.marks.filter(m=>m.id!==id);hideBar();saveMarks();toast('Highlight removed')}});
+/* note editor */
+let noteMark=null;
+function openNote(m){noteMark=m;$('#ndT').textContent=m.c?'Note on highlight · page '+m.pg:'Note · page '+m.pg;$('#ndQ').hidden=!m.t;$('#ndQ').textContent=m.t||'';$('#ndTx').value=m.n||'';
+  $('#ndDel').hidden=!(R.b.marks||[]).includes(m);$('#noteDlg').hidden=false;setTimeout(()=>$('#ndTx').focus(),50)}
+function newPageNote(){const vis=R.two?spreadOf(R.page):[R.page];openNote({id:newId(),pg:vis[0],c:null,r:[],t:'',n:'',at:Date.now()})}
+$('#noteF').addEventListener('submit',e=>{e.preventDefault();const m=noteMark;if(!m)return;const v=$('#ndTx').value.trim().slice(0,4000);
+  R.b.marks=R.b.marks||[];const has=R.b.marks.includes(m);
+  if(!m.c&&!v){if(has)R.b.marks=R.b.marks.filter(x=>x!==m)}else{m.n=v;if(!has)R.b.marks.push(m)}
+  $('#noteDlg').hidden=true;noteMark=null;saveMarks();if(v)toast('Note saved')});
+$('#ndCancel').onclick=()=>{$('#noteDlg').hidden=true;noteMark=null};
+$('#ndDel').onclick=()=>{const m=noteMark;if(!m)return;if(m.c)m.n='';else R.b.marks=R.b.marks.filter(x=>x!==m);$('#noteDlg').hidden=true;noteMark=null;saveMarks();toast(m.c?'Note removed — the highlight stays':'Note removed')};
+$('#noteDlg').addEventListener('click',e=>{if(e.target.id==='noteDlg')$('#ndCancel').click()});
+function notesText(){const b=R.b;const ms=(b.marks||[]).slice().sort((a,c)=>a.pg-c.pg||a.at-c.at);let out='# '+b.title+(b.author?' — '+b.author:'')+'\n\n';let last=0;
+  for(const m of ms){if(m.pg!==last){out+='## Page '+m.pg+'\n\n';last=m.pg}if(m.t)out+='> '+m.t+(m.c?' ('+COLORS[m.c].toLowerCase()+')':'')+'\n\n';if(m.n)out+=m.n+'\n\n'}
+  return out.trim()+'\n'}
+function exportNotes(){const t=notesText();const name=(R.b.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'Folio')+' notes.md';
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+  navigator.clipboard.writeText(t).then(()=>toast('All notes copied — paste them anywhere','Download file',dl),()=>dl())}
+
 /* keyboard */
 addEventListener('keydown',e=>{
   if(!$('#dlg').hidden){if(e.key==='Escape')$('#dlg').hidden=true;return}
-  if(reader.hidden||e.target.matches('input[type=search],input[type=text]'))return;
+  if(!$('#noteDlg').hidden){if(e.key==='Escape')$('#ndCancel').click();else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('#noteF').requestSubmit();return}
+  if(reader.hidden||e.target.matches('input,textarea'))return;
+  if(!$('#selbar').hidden&&!barMark&&/^[1-4hH]$/.test(e.key)){addHighlight({1:'y',2:'g',3:'b',4:'p'}[e.key]||'y');return}
+  if(e.key==='Escape'&&!$('#selbar').hidden){hideBar();getSelection().removeAllRanges();return}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();newPageNote();return}
   const k=e.key;
   if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey)){e.preventDefault();turn(1)}
   else if(k==='ArrowLeft'||k==='PageUp'||(k===' '&&e.shiftKey)){e.preventDefault();turn(-1)}
