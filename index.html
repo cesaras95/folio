@@ -241,7 +241,7 @@ body.drag #lib::after{content:"Drop PDFs to add them";position:fixed;inset:12px;
   <h3>Sync with GitHub</h3>
   <p>Folio keeps your books, pages, bookmarks and reading time in a private GitHub repository that you own, so they follow you to every device. Set it up once, then copy the setup code to your other devices.</p>
   <label>Repository (owner/name) — or paste a setup code<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourname/folio-library"></label>
-  <label>Access token<input id="ghTok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+  <label>Access token<span class="kr"><input id="ghTok" type="text" name="folio-token-nofill" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" spellcheck="false" placeholder="github_pat_…"><button type="button" id="pasteTok">Paste</button></span></label>
   <p class="st" id="fbSt"></p>
   <div class="acts"><button class="btn" type="submit">Turn on sync</button><button class="btn ghost" type="button" id="fbCopy">Copy setup code</button><button class="btn ghost" type="button" id="fbOff">Turn off</button><button class="btn ghost" type="button" id="fbClose">Close</button></div>
   <p>Step-by-step instructions are in the README that comes with Folio. Use a token that can only reach this one repository, and keep the token and setup code private.</p>
@@ -431,31 +431,38 @@ async function initCloud(){
   clearInterval(C.timer);C.on=false;C.etag='';
   const s=lsGet('gh',null);
   if(!s||!s.token||!s.repo)return setSync('local');
-  C.token=s.token;C.repo=s.repo;setSync('connecting');
+  C.token=cleanToken(s.token);C.repo=s.repo;C.err='';setSync('connecting');
   try{
     const r=await gh(`/repos/${s.repo}`);
-    if(r.status===401)throw new Error('token');if(r.status===404||r.status===403)throw new Error('repo');if(!r.ok)throw new Error('net');
+    if(r.status===401){let m='';try{m=(await r.json()).message||''}catch(x){}C.err='GitHub replied: “'+m+'” (401). '+tokInfo(C.token)+' Make a new token and paste it with the copy icon.';throw new Error('token')}if(r.status===404||r.status===403){C.err='GitHub can’t see “'+C.repo+'” with this token ('+r.status+'). Check the spelling, and that the token was given access to this repository with Contents: Read and write.'}if(r.status===404||r.status===403)throw new Error('repo');if(!r.ok)throw new Error('net');
     const j=await r.json();C.branch=j.default_branch||'main';
     if(j.private===false)toast('Warning: your sync repository is public, so anyone can see your books. Make it private on GitHub.',null,null,12000);
     C.on=true;C.seen=lsGet('ghseen',{});
     await pull();
     C.timer=setInterval(()=>{if(!document.hidden)pull()},30000);
-  }catch(e){C.on=false;setSync('offline');
+  }catch(e){C.on=false;setSync('offline');if(e.message==='net'||e.message==='Failed to fetch')C.err='GitHub couldn’t be reached from this browser ('+e.message+'). Check the connection, or turn off blockers for this site.';
+    if(C.err&&$('#reader').hidden){openSetup();$('#fbSt').textContent=C.err}
     toast({token:'GitHub didn’t accept the token. Open sync settings to check it.',repo:'Can’t find that repository. Check its name, and that the token has access to it.'}[e.message]||'Can’t reach GitHub right now. Your reading is saved here and will sync later.',null,null,8000)}
 }
 
 /* sync settings */
+function cleanToken(v){v=String(v||'').replace(/[\s\u200b-\u200d\u2060\ufeff"'`<>]/g,'');
+  for(const p of ['github_pat_','ghp_']){const i=v.lastIndexOf(p);if(i>0)v=v.slice(i)} // two tokens pasted together: keep the newest
+  return v}
+const tokInfo=t=>t?`The token here starts with “${t.slice(0,15)}…” and is ${t.length} characters long`+(t.startsWith('github_pat_')?(t.length===93?' — the right length.':' — a correct one is exactly 93, so part of it is missing or extra.'):t.startsWith('ghp_')?'.':' — it should start with github_pat_.'):'No token is saved.';
 function openSetup(){const s=lsGet('gh',null);$('#ghRepo').value=s?s.repo:'';$('#ghTok').value=s?s.token:'';
   $('#fbSt').textContent=s?(C.on?'Sync is on. Books and progress are saved in '+s.repo+'.':'Sync is set up but GitHub can’t be reached right now.'):'Sync is off. Books and progress are saved on this device only.';
-  $('#fbCopy').hidden=$('#fbOff').hidden=!s;$('#setup').hidden=false}
-$('#sync').onclick=openSetup;$('#fbClose').onclick=()=>$('#setup').hidden=true;
+  $('#fbCopy').hidden=$('#fbOff').hidden=!s;if(s&&!C.on&&C.err)$('#fbSt').textContent=C.err;$('#setup').hidden=false}
+$('#sync').onclick=openSetup;
+$('#pasteTok').onclick=async()=>{try{const t=cleanToken(await navigator.clipboard.readText());$('#ghTok').value=t;$('#fbSt').textContent=tokInfo(t)}catch(e){$('#ghTok').value='';$('#ghTok').focus();$('#fbSt').textContent='Your browser blocked the Paste button. Tap the box and paste with Ctrl+V (or long-press → Paste).'}};
+$('#ghTok').addEventListener('input',e=>{const t=cleanToken(e.target.value);if(t)$('#fbSt').textContent=tokInfo(t)});$('#fbClose').onclick=()=>$('#setup').hidden=true;
 $('#setup').addEventListener('click',e=>{if(e.target.id==='setup')$('#setup').hidden=true});
 $('#ghRepo').addEventListener('input',e=>{const v=e.target.value.trim();if(!v.startsWith('FOLIO2.'))return;
   try{const o=JSON.parse(dec64(v.slice(7)));if(o.r&&o.t){$('#ghRepo').value=o.r;$('#ghTok').value=o.t;$('#fbSt').textContent='Setup code recognised. Tap Turn on sync.'}}catch(x){$('#fbSt').textContent='That setup code is incomplete. Copy it again.'}});
 $('#setupF').addEventListener('submit',e=>{e.preventDefault();
-  let repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=$('#ghTok').value.trim();
+  let repo=$('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=cleanToken($('#ghTok').value);$('#ghTok').value=token;
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('#fbSt').textContent='Write the repository as owner/name, for example jane/folio-library.';return}
-  if(token.length<20){$('#fbSt').textContent='Paste your GitHub access token (it starts with github_pat_ or ghp_).';return}
+  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)){$('#fbSt').textContent='That isn’t a GitHub token. '+tokInfo(token)+' Copy it again with the copy icon on GitHub.';return}
   const prev=lsGet('gh',null);if(!prev||prev.repo!==repo){for(const id in books){books[id].synced=false;books[id].fileSha=null}lsSet('ghseen',{});persist()}
   lsSet('gh',{repo,token});$('#setup').hidden=true;toast('Connecting to GitHub…');initCloud()});
 $('#fbOff').onclick=()=>{try{localStorage.removeItem(K+'gh');localStorage.removeItem(K+'ghseen')}catch(e){}clearInterval(C.timer);C.on=false;
