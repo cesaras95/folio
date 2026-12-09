@@ -403,6 +403,7 @@ function clean(r,id){const n=(v,d)=>Number.isFinite(+v)?+v:d;return{id,title:Str
 function applyRemote(id,x){const l=books[id];if(l&&x.updatedAt<=(l.updatedAt||0)){l.synced=true;return}
   const open=R.b&&R.b.id===id;
   books[id]=Object.assign({},l||{},x,{synced:true});
+  if(open&&!R.pdf){R.b=books[id];return}
   if(open){const myPage=R.page;books[id].page=myPage;R.b=books[id];
     if(x.page!==myPage&&x.device!==DEV)toast('Your other device is on page '+x.page+'.','Go to page '+x.page,()=>goTo(x.page))}}
 async function pushMeta(id,retry){const b=books[id];if(!b||!C.on)return;const path='library/'+id+'.json';writing[id]=1;setSync('syncing');
@@ -434,7 +435,7 @@ async function ghDelete(path,message){let sha=C.shas[path];
   if(!sha){const g=await gh(rp(path)+'?ref='+encodeURIComponent(C.branch));if(!g.ok)return;sha=(await g.json()).sha}
   const r=await gh(rp(path),{method:'DELETE',body:JSON.stringify({message,sha,branch:C.branch})});
   if(r.ok||r.status===404){delete C.shas[path];delete C.seen[path];lsSet('ghseen',C.seen)}}
-async function pull(){if(!C.on||C.pulling)return;C.pulling=true;
+async function pull(){if(!C.on||C.pulling||(R.b&&!R.pdf))return;C.pulling=true;
   try{
     const r=await gh(`/repos/${C.repo}/git/trees/${encodeURIComponent(C.branch)}?recursive=1`,{headers:C.etag?{'If-None-Match':C.etag}:{}});
     if(r.status===304){idle();return}
@@ -506,14 +507,36 @@ $('#fbCopy').onclick=async()=>{const s=lsGet('gh',null);if(!s)return;const code=
 /* ---------- reader ---------- */
 let R={};
 const stage=$('#stage'),reader=$('#reader');
+async function download(b){
+  // Big books on phones: retry on a dropped connection, then try GitHub's second download route.
+  const routes=[rp('files/'+b.id+'.pdf')+'?ref='+encodeURIComponent(C.branch)];
+  if(b.fileSha)routes.push(`/repos/${C.repo}/git/blobs/${b.fileSha}`);
+  let last='',pct=0;
+  for(let a=0;a<4;a++){
+    const url=routes[Math.min(routes.length-1,a>>1)];
+    try{
+      const res=await gh(url,{headers:{Accept:'application/vnd.github.raw'}});
+      if(!res.ok)throw new Error('GitHub answered '+res.status);
+      const total=+res.headers.get('content-length')||b.size||0;let blob;
+      const rd=res.body&&res.body.getReader&&res.body.getReader();
+      if(rd){const parts=[];let got=0;
+        for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+          if(total)pct=Math.min(100,Math.round(got/total*100));
+          $('#rLoad').textContent='Downloading from GitHub… '+(total?pct+'%':(got/1048576).toFixed(1)+' MB')+(a?' · retry '+a:'')}
+        blob=new Blob(parts,{type:'application/pdf'})}
+      else blob=await res.blob();
+      if(b.size&&blob.size<b.size*.99)throw new Error('only '+(blob.size/1048576).toFixed(1)+' of '+(b.size/1048576).toFixed(1)+' MB arrived');
+      return blob
+    }catch(e){last=(e&&e.message)||String(e)}
+    $('#rLoad').textContent='Connection dropped — trying again…';
+    await new Promise(r=>setTimeout(r,1500*(a+1)))}
+  throw new Error('download|'+last+(pct?' (stopped at '+pct+'%)':''))}
 async function getPdf(b){
   let blob=await idb.get(b.id).catch(()=>null);
   if(!blob&&C.on&&b.fileSha){
-    const res=await gh(rp('files/'+b.id+'.pdf')+'?ref='+encodeURIComponent(C.branch),{headers:{Accept:'application/vnd.github.raw'}});if(!res.ok)throw new Error('download');
-    const total=+res.headers.get('content-length')||b.size||0;const rd=res.body&&res.body.getReader();
-    if(rd){const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#rLoad').textContent='Downloading from GitHub… '+(total?Math.min(100,Math.round(got/total*100))+'%':(got/1048576).toFixed(1)+' MB')}blob=new Blob(parts,{type:'application/pdf'})}
-    else blob=await res.blob();
-    await idb.put(b.id,blob).catch(()=>{});b.local=true;persist()}
+    blob=await download(b);
+    try{await idb.put(b.id,blob);b.local=true;persist()}catch(e){} // if the phone can't store it, it is still read now
+  }
   if(!blob){b.local=false;persist();throw new Error('missing')}
   return blob}
 async function openBook(id){
@@ -527,15 +550,19 @@ async function openBook(id){
   try{
     const blob=await getPdf(b);const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
     if(R.tok!==tok){killPdf(pdf);return}
-    Object.assign(R,{pdf,N:pdf.numPages,page:Math.min(Math.max(1,b.page||1),pdf.numPages),cache:new Map(),toc:[],texts:[],lastTurn:Date.now(),seq:0});
-    b.pages=R.N;b.openedAt=Date.now();saveBook(id);
+    const cur=books[id]||b;R.b=cur;
+    Object.assign(R,{pdf,N:pdf.numPages,page:Math.min(Math.max(1,cur.page||1),pdf.numPages),cache:new Map(),toc:[],texts:[],lastTurn:Date.now(),seq:0});
+    cur.pages=R.N;cur.openedAt=Date.now();saveBook(id);
     $('#scrub').max=R.N;$('#rLoad').hidden=true;
     await show(R.page,0);
-    if(b.page>1)toast('Welcome back — page '+R.page+' of '+R.N);
+    if(cur.page>1)toast('Welcome back — page '+R.page+' of '+R.N);
     R.toc=await loadToc().catch(()=>[]);if(R.tok===tok)chrome();
-  }catch(e){if(R.tok===tok){closeReader();toast(e.message==='missing'?'This book’s file isn’t on this device. Add the PDF again to keep reading.':e.message==='download'?'Couldn’t download this book from GitHub. Check your connection and try again.':'Could not open this book.')}}
+  }catch(e){if(R.tok===tok){closeReader();const m=String(e&&e.message||'');
+    if(m==='missing')toast('This book’s file isn’t on this device. Add the PDF again to keep reading.');
+    else if(m.startsWith('download|'))toast('The download didn’t finish: '+m.slice(9)+'. Keep Folio open and on screen while it downloads.','Try again',()=>openBook(id),15000);
+    else toast('Could not open this book ('+(m||'unknown error').slice(0,120)+').','Try again',()=>openBook(id),15000)}}
 }
-function closeReader(){flushTime();if(R.b)saveBook(R.b.id,true);if(R.pdf)killPdf(R.pdf);R={};closePanels();reader.hidden=true;$('#lib').hidden=false;libRender();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function closeReader(){if(R.pdf){flushTime();R.b.page=R.page;saveBook(R.b.id,true)}if(R.pdf)killPdf(R.pdf);R={};closePanels();reader.hidden=true;$('#lib').hidden=false;libRender();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 const isTwo=()=>prefs.layout==='two'||(prefs.layout==='auto'&&stage.clientWidth>=860&&stage.clientWidth>stage.clientHeight*1.15);
 const spreadOf=p=>{if(p<=1)return[1];const s=p%2?p-1:p;return s+1<=R.N?[s,s+1]:[s]};
 const nextOf=()=>R.two?(R.page===1?2:R.page+2):R.page+1;
@@ -741,7 +768,7 @@ addEventListener('keydown',e=>{
   else if(k==='b'||k==='B')$('#bmBtn').click();else if(k==='t'||k==='T')openDrawer('toc');
   else if(k==='f'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openDrawer('find')}
   else if(k==='Home')goTo(1);else if(k==='End')goTo(R.N)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(R.b){flushTime();R.b.page=R.page;saveBook(R.b.id,true)}flushAll()}else{if(R.b)R.lastTurn=Date.now();if(C.on)pull();else if(lsGet('gh',null))initCloud()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(R.b&&R.pdf){flushTime();R.b.page=R.page;saveBook(R.b.id,true)}flushAll()}else{if(R.b)R.lastTurn=Date.now();if(C.on)pull();else if(lsGet('gh',null))initCloud()}});
 addEventListener('pagehide',flushAll);
 
 libRender();initCloud();
